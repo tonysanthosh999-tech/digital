@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered Weight Loss Plan & Fitness Dashboard — personalized BMR/TDEE calculations, meal plans, workout splits, and macro tracking." />
+  <meta name="keywords" content="weight loss, fitness dashboard, BMR calculator, TDEE, meal plan, workout plan, diet tracker" />
+  <meta name="author" content="Digital Fest Health Tech" />
+  <title>VitalEdge — Weight Loss & Fitness Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════ PARTICLE BACKGROUND ═══════════════════ -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <!-- ═══════════════════ TOAST NOTIFICATION ═══════════════════ -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ═══════════════════ HEADER ═══════════════════ -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2L4 8V16C4 22.6 9.4 28.7 16 30C22.6 28.7 28 22.6 28 16V8L16 2Z" fill="url(#shieldGrad)" />
+            <path d="M11 16L14.5 19.5L21 13" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="shieldGrad" x1="4" y1="2" x2="28" y2="30" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#00f5d4"/>
+                <stop offset="1" stop-color="#00b4d8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">VitalEdge</span>
+          <span class="brand-tagline">AI Health Dashboard</span>
+        </div>
+      </div>
+
+      <nav class="header-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-pill active" id="navAssessment" aria-label="Go to Assessment">Assessment</button>
+        <button class="nav-pill" id="navDashboard" aria-label="Go to Dashboard" disabled>Dashboard</button>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle light/dark theme" title="Switch Theme">
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
+        <!-- Print Button -->
+        <button id="printBtn" class="icon-btn" aria-label="Print or save PDF" title="Print / Save PDF" style="display:none">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ MAIN CONTENT ═══════════════════ -->
+  <main id="mainContent" role="main">
+
+    <!-- ──────────── SECTION 1: ASSESSMENT FORM ──────────── -->
+    <section id="assessmentSection" class="section-panel" aria-label="User Assessment Form">
+
+      <!-- Hero intro -->
+      <div class="hero-intro">
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Digital Fest 2026 · Health-Tech Demo
+        </div>
+        <h1 class="hero-title">
+          Your <span class="gradient-text">Personalized</span><br/>Weight Loss Blueprint
+        </h1>
+        <p class="hero-sub">Science-backed BMR/TDEE calculations with smart meal & workout planning — crafted just for you.</p>
+      </div>
+
+      <!-- Step progress indicator -->
+      <div class="step-progress" role="progressbar" aria-label="Form progress" aria-valuenow="1" aria-valuemin="1" aria-valuemax="4" id="stepProgress">
+        <div class="step-item active" data-step="1">
+          <div class="step-circle">1</div>
+          <span class="step-label">Metrics</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="2">
+          <div class="step-circle">2</div>
+          <span class="step-label">Activity</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="3">
+          <div class="step-circle">3</div>
+          <span class="step-label">Diet</span>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step-item" data-step="4">
+          <div class="step-circle">4</div>
+          <span class="step-label">Pacing</span>
+        </div>
+      </div>
+
+      <!-- Multi-step form -->
+      <form id="assessmentForm" class="assessment-form" novalidate aria-label="Health assessment form">
+
+        <!-- STEP 1: Personal Metrics -->
+        <div class="form-step active" id="step1" role="group" aria-labelledby="step1Title">
+          <div class="step-header">
+            <h2 id="step1Title" class="step-title">Personal Metrics</h2>
+            <p class="step-desc">Tell us about yourself so we can calibrate your energy targets precisely.</p>
+          </div>
+
+          <div class="form-grid">
+            <!-- Age -->
+            <div class="form-field">
+              <label for="age" class="field-label">Age <span class="required" aria-label="required">*</span></label>
+              <div class="input-wrapper">
+                <input type="number" id="age" name="age" class="form-input" placeholder="25" min="13" max="100" required aria-describedby="ageHint" />
+                <span class="input-unit">yrs</span>
+              </div>
+              <span id="ageHint" class="field-hint">Between 13–100</span>
+            </div>
+
+            <!-- Gender -->
+            <div class="form-field">
+              <label class="field-label">Gender <span class="required" aria-label="required">*</span></label>
+              <div class="radio-group" role="group" aria-label="Select gender">
+                <label class="radio-card" for="genderMale">
+                  <input type="radio" id="genderMale" name="gender" value="male" required />
+                  <span class="radio-content">
+                    <span class="radio-icon" aria-hidden="true">♂</span>
+                    <span>Male</span>
+                  </span>
+                </label>
+                <label class="radio-card" for="genderFemale">
+                  <input type="radio" id="genderFemale" name="gender" value="female" />
+                  <span class="radio-content">
+                    <span class="radio-icon" aria-hidden="true">♀</span>
+                    <span>Female</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Height with unit toggle -->
+            <div class="form-field">
+              <label for="heightCm" class="field-label">Height <span class="required" aria-label="required">*</span></label>
+              <div class="unit-toggle-group" role="group" aria-label="Height unit selector">
+                <button type="button" class="unit-btn active" id="heightUnitCm" data-unit="cm" aria-pressed="true">cm</button>
+                <button type="button" class="unit-btn" id="heightUnitFt" data-unit="ft" aria-pressed="false">ft/in</button>
+              </div>
+              <div class="input-wrapper" id="heightCmWrapper">
+                <input type="number" id="heightCm" name="heightCm" class="form-input" placeholder="170" min="100" max="250" aria-label="Height in centimeters" />
+                <span class="input-unit">cm</span>
+              </div>
+              <div class="input-wrapper hidden" id="heightFtWrapper">
+                <input type="number" id="heightFt" name="heightFt" class="form-input" placeholder="5" min="3" max="8" style="width:48%" aria-label="Height feet" />
+                <span class="input-unit" style="left:44%">ft</span>
+                <input type="number" id="heightIn" name="heightIn" class="form-input" placeholder="7" min="0" max="11" style="width:46%;margin-left:4%" aria-label="Height inches" />
+                <span class="input-unit" style="right:0;left:auto">in</span>
+              </div>
+            </div>
+
+            <!-- Current Weight -->
+            <div class="form-field">
+              <label for="currentWeight" class="field-label">Current Weight <span class="required" aria-label="required">*</span></label>
+              <div class="unit-toggle-group" role="group" aria-label="Weight unit selector">
+                <button type="button" class="unit-btn active" id="weightUnitKg" data-unit="kg" aria-pressed="true">kg</button>
+                <button type="button" class="unit-btn" id="weightUnitLbs" data-unit="lbs" aria-pressed="false">lbs</button>
+              </div>
+              <div class="input-wrapper">
+                <input type="number" id="currentWeight" name="currentWeight" class="form-input" placeholder="75" min="30" max="300" step="0.1" required aria-label="Current body weight" />
+                <span class="input-unit" id="currentWeightUnit">kg</span>
+              </div>
+            </div>
+
+            <!-- Goal Weight -->
+            <div class="form-field">
+              <label for="goalWeight" class="field-label">Goal Weight <span class="required" aria-label="required">*</span></label>
+              <div class="input-wrapper">
+                <input type="number" id="goalWeight" name="goalWeight" class="form-input" placeholder="65" min="30" max="300" step="0.1" required aria-label="Goal body weight" />
+                <span class="input-unit" id="goalWeightUnit">kg</span>
+              </div>
+              <span class="field-hint">Must be less than current weight</span>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-next" id="step1Next" aria-label="Continue to Activity Level">
+              Next: Activity Level
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: Activity Level -->
+        <div class="form-step" id="step2" role="group" aria-labelledby="step2Title">
+          <div class="step-header">
+            <h2 id="step2Title" class="step-title">Activity Level</h2>
+            <p class="step-desc">How active are you on a typical week? This affects your TDEE multiplier.</p>
+          </div>
+
+          <div class="activity-grid" role="radiogroup" aria-label="Select activity level">
+            <label class="activity-card" for="actSedentary">
+              <input type="radio" id="actSedentary" name="activity" value="sedentary" required />
+              <div class="activity-content">
+                <div class="activity-icon" aria-hidden="true">🛋️</div>
+                <div class="activity-name">Sedentary</div>
+                <div class="activity-desc">Little or no exercise, desk job</div>
+                <div class="activity-multiplier">×1.2 TDEE</div>
+              </div>
+            </label>
+            <label class="activity-card" for="actLight">
+              <input type="radio" id="actLight" name="activity" value="light" />
+              <div class="activity-content">
+                <div class="activity-icon" aria-hidden="true">🚶</div>
+                <div class="activity-name">Lightly Active</div>
+                <div class="activity-desc">Light exercise 1–3 days/week</div>
+                <div class="activity-multiplier">×1.375 TDEE</div>
+              </div>
+            </label>
+            <label class="activity-card" for="actModerate">
+              <input type="radio" id="actModerate" name="activity" value="moderate" />
+              <div class="activity-content">
+                <div class="activity-icon" aria-hidden="true">🏃</div>
+                <div class="activity-name">Moderately Active</div>
+                <div class="activity-desc">Moderate exercise 3–5 days/week</div>
+                <div class="activity-multiplier">×1.55 TDEE</div>
+              </div>
+            </label>
+            <label class="activity-card" for="actVery">
+              <input type="radio" id="actVery" name="activity" value="very" />
+              <div class="activity-content">
+                <div class="activity-icon" aria-hidden="true">🏋️</div>
+                <div class="activity-name">Very Active</div>
+                <div class="activity-desc">Hard exercise 6–7 days/week</div>
+                <div class="activity-multiplier">×1.725 TDEE</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-back" id="step2Back" aria-label="Back to Personal Metrics">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              Back
+            </button>
+            <button type="button" class="btn-next" id="step2Next" aria-label="Continue to Diet Preferences">
+              Next: Diet Preferences
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Diet Preferences -->
+        <div class="form-step" id="step3" role="group" aria-labelledby="step3Title">
+          <div class="step-header">
+            <h2 id="step3Title" class="step-title">Diet Preferences</h2>
+            <p class="step-desc">Choose your dietary style to get a customized 7-day meal plan.</p>
+          </div>
+
+          <div class="diet-grid" role="radiogroup" aria-label="Select diet preference">
+            <label class="diet-card" for="dietStandard">
+              <input type="radio" id="dietStandard" name="diet" value="standard" required />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">🍽️</div>
+                <div class="diet-name">Standard</div>
+                <div class="diet-desc">Balanced macros, no restrictions</div>
+              </div>
+            </label>
+            <label class="diet-card" for="dietVegetarian">
+              <input type="radio" id="dietVegetarian" name="diet" value="vegetarian" />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">🥗</div>
+                <div class="diet-name">Vegetarian</div>
+                <div class="diet-desc">No meat, includes dairy &amp; eggs</div>
+              </div>
+            </label>
+            <label class="diet-card" for="dietVegan">
+              <input type="radio" id="dietVegan" name="diet" value="vegan" />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">🌱</div>
+                <div class="diet-name">Vegan</div>
+                <div class="diet-desc">100% plant-based nutrition</div>
+              </div>
+            </label>
+            <label class="diet-card" for="dietKeto">
+              <input type="radio" id="dietKeto" name="diet" value="keto" />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">🥑</div>
+                <div class="diet-name">Keto</div>
+                <div class="diet-desc">High-fat, very-low-carb</div>
+              </div>
+            </label>
+            <label class="diet-card" for="dietHighProtein">
+              <input type="radio" id="dietHighProtein" name="diet" value="highprotein" />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">💪</div>
+                <div class="diet-name">High-Protein</div>
+                <div class="diet-desc">Muscle-preserving, lean-focused</div>
+              </div>
+            </label>
+            <label class="diet-card" for="dietGlutenFree">
+              <input type="radio" id="dietGlutenFree" name="diet" value="glutenfree" />
+              <div class="diet-content">
+                <div class="diet-emoji" aria-hidden="true">🌾</div>
+                <div class="diet-name">Gluten-Free</div>
+                <div class="diet-desc">No wheat, barley or rye</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-back" id="step3Back" aria-label="Back to Activity Level">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              Back
+            </button>
+            <button type="button" class="btn-next" id="step3Next" aria-label="Continue to Pacing and Timeline">
+              Next: Pacing
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Pacing / Timeline -->
+        <div class="form-step" id="step4" role="group" aria-labelledby="step4Title">
+          <div class="step-header">
+            <h2 id="step4Title" class="step-title">Pacing &amp; Timeline</h2>
+            <p class="step-desc">Choose how aggressively you want to lose weight. Gradual is safest and most sustainable.</p>
+          </div>
+
+          <div class="pacing-grid" role="radiogroup" aria-label="Select weight loss pace">
+            <label class="pacing-card" for="paceGradual">
+              <input type="radio" id="paceGradual" name="pace" value="gradual" required />
+              <div class="pacing-content">
+                <div class="pacing-badge safe" aria-label="Recommended">✓ Safest</div>
+                <div class="pacing-rate">−0.25 kg/week</div>
+                <div class="pacing-name">Gradual</div>
+                <div class="pacing-deficit">~250 kcal deficit/day</div>
+                <div class="pacing-desc">Ideal for long-term muscle preservation and sustainability</div>
+              </div>
+            </label>
+            <label class="pacing-card" for="paceModerate">
+              <input type="radio" id="paceModerate" name="pace" value="moderate" />
+              <div class="pacing-content">
+                <div class="pacing-badge moderate" aria-label="Balanced">⚖ Balanced</div>
+                <div class="pacing-rate">−0.5 kg/week</div>
+                <div class="pacing-name">Moderate</div>
+                <div class="pacing-deficit">~500 kcal deficit/day</div>
+                <div class="pacing-desc">Good balance between speed and metabolic health</div>
+              </div>
+            </label>
+            <label class="pacing-card" for="paceAggressive">
+              <input type="radio" id="paceAggressive" name="pace" value="aggressive" />
+              <div class="pacing-content">
+                <div class="pacing-badge aggressive" aria-label="Challenging">⚡ Challenging</div>
+                <div class="pacing-rate">−0.75 kg/week</div>
+                <div class="pacing-name">Aggressive</div>
+                <div class="pacing-deficit">~750 kcal deficit/day</div>
+                <div class="pacing-desc">Faster results — requires discipline and medical guidance</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn-back" id="step4Back" aria-label="Back to Diet Preferences">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+              Back
+            </button>
+            <!-- GENERATE BUTTON -->
+            <button type="submit" class="btn-generate" id="generateBtn" aria-label="Generate my personalized plan">
+              <span class="generate-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+              </span>
+              <span class="generate-text">Generate My Personal Plan</span>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ──────────── LOADING OVERLAY ──────────── -->
+    <div id="loadingOverlay" class="loading-overlay hidden" role="status" aria-label="Calculating your personalized plan" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-ring" aria-hidden="true">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <!-- BUG FIX: #ringGrad was referenced by .ring-progress stroke but never defined,
+                 making the spinner stroke invisible. Added the gradient here. -->
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f5d4"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="50" cy="50" r="42" />
+            <circle class="ring-progress" cx="50" cy="50" r="42" />
+          </svg>
+          <div class="loading-icon">⚡</div>
+        </div>
+        <div class="loading-steps-display">
+          <div class="loading-step-text" id="loadingStepText">Calculating BMR...</div>
+        </div>
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loadingBarFill"></div>
+        </div>
+        <p class="loading-subtitle">Personalizing your blueprint</p>
+      </div>
+    </div>
+
+    <!-- ──────────── SECTION 2: DASHBOARD ──────────── -->
+    <section id="dashboardSection" class="section-panel hidden" aria-label="Your Personalized Health Dashboard">
+
+      <!-- Dashboard Header Banner -->
+      <div class="dash-header">
+        <div class="dash-header-text">
+          <h2 class="dash-title">Your Health Blueprint <span class="status-pill live" aria-label="Live plan">● LIVE</span></h2>
+          <p class="dash-subtitle" id="dashSubtitle">Personalized plan generated based on your assessment</p>
+        </div>
+        <button class="btn-recalculate" id="recalculateBtn" aria-label="Recalculate plan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Recalculate
+        </button>
+      </div>
+
+      <!-- ── ROW 1: Energy Stats ── -->
+      <div class="stats-row" role="region" aria-label="Energy statistics">
+        <div class="stat-card" id="bmrCard">
+          <div class="stat-icon bmr-icon" aria-hidden="true">🔥</div>
+          <div class="stat-body">
+            <div class="stat-label">Basal Metabolic Rate</div>
+            <div class="stat-value" id="bmrValue">—</div>
+            <div class="stat-unit">kcal / day at rest</div>
+          </div>
+          <div class="stat-badge" aria-hidden="true">BMR</div>
+        </div>
+
+        <div class="stat-card" id="tdeeCard">
+          <div class="stat-icon tdee-icon" aria-hidden="true">⚡</div>
+          <div class="stat-body">
+            <div class="stat-label">Total Daily Energy Exp.</div>
+            <div class="stat-value" id="tdeeValue">—</div>
+            <div class="stat-unit">kcal / day with activity</div>
+          </div>
+          <div class="stat-badge" aria-hidden="true">TDEE</div>
+        </div>
+
+        <div class="stat-card" id="targetCard">
+          <div class="stat-icon target-icon" aria-hidden="true">🎯</div>
+          <div class="stat-body">
+            <div class="stat-label">Daily Calorie Target</div>
+            <div class="stat-value" id="targetCalValue">—</div>
+            <div class="stat-unit">kcal / day to lose weight</div>
+          </div>
+          <div class="stat-badge" aria-hidden="true">TARGET</div>
+        </div>
+
+        <div class="stat-card" id="timelineCard">
+          <div class="stat-icon timeline-icon" aria-hidden="true">📅</div>
+          <div class="stat-body">
+            <div class="stat-label">Estimated Timeline</div>
+            <div class="stat-value" id="timelineValue">—</div>
+            <div class="stat-unit">weeks to reach goal</div>
+          </div>
+          <div class="stat-badge" aria-hidden="true">ETA</div>
+        </div>
+      </div>
+
+      <!-- ── ROW 2: Macros + Progress Arc ── -->
+      <div class="macro-row" role="region" aria-label="Macronutrient breakdown">
+        <div class="glass-card macro-card">
+          <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+            </svg>
+            Macronutrient Targets
+          </h3>
+
+          <!-- Donut chart -->
+          <div class="donut-container" aria-label="Macronutrient chart">
+            <svg class="donut-svg" viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="Macro distribution donut chart">
+              <circle class="donut-bg" cx="100" cy="100" r="75"/>
+              <circle id="donutFat" class="donut-segment fat-segment" cx="100" cy="100" r="75"/>
+              <circle id="donutCarb" class="donut-segment carb-segment" cx="100" cy="100" r="75"/>
+              <circle id="donutProtein" class="donut-segment protein-segment" cx="100" cy="100" r="75"/>
+              <text x="100" y="94" text-anchor="middle" class="donut-center-label">Daily</text>
+              <text x="100" y="112" id="donutCenterCal" text-anchor="middle" class="donut-center-value">—</text>
+              <text x="100" y="126" text-anchor="middle" class="donut-center-unit">kcal</text>
+            </svg>
+            <div class="donut-legend" aria-label="Macro legend">
+              <div class="legend-item">
+                <span class="legend-dot protein-dot" aria-hidden="true"></span>
+                <span class="legend-label">Protein</span>
+                <span class="legend-val" id="legendProtein">—</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot carb-dot" aria-hidden="true"></span>
+                <span class="legend-label">Carbs</span>
+                <span class="legend-val" id="legendCarbs">—</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-dot fat-dot" aria-hidden="true"></span>
+                <span class="legend-label">Fats</span>
+                <span class="legend-val" id="legendFats">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Macro progress bars -->
+          <div class="macro-bars" role="list" aria-label="Macro breakdown bars">
+            <div class="macro-bar-item" role="listitem">
+              <div class="macro-bar-header">
+                <span class="macro-bar-name">🥩 Protein</span>
+                <span class="macro-bar-grams" id="proteinGrams">—</span>
+              </div>
+              <div class="bar-track" role="progressbar" aria-label="Protein percentage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="bar-fill protein-fill" id="proteinBar" style="width:0%"></div>
+              </div>
+              <span class="macro-bar-pct" id="proteinPct">—%</span>
+            </div>
+            <div class="macro-bar-item" role="listitem">
+              <div class="macro-bar-header">
+                <span class="macro-bar-name">🌾 Carbs</span>
+                <span class="macro-bar-grams" id="carbsGrams">—</span>
+              </div>
+              <div class="bar-track" role="progressbar" aria-label="Carbohydrates percentage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="bar-fill carb-fill" id="carbsBar" style="width:0%"></div>
+              </div>
+              <span class="macro-bar-pct" id="carbsPct">—%</span>
+            </div>
+            <div class="macro-bar-item" role="listitem">
+              <div class="macro-bar-header">
+                <span class="macro-bar-name">🥑 Fats</span>
+                <span class="macro-bar-grams" id="fatsGrams">—</span>
+              </div>
+              <div class="bar-track" role="progressbar" aria-label="Fats percentage" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="bar-fill fat-fill" id="fatsBar" style="width:0%"></div>
+              </div>
+              <span class="macro-bar-pct" id="fatsPct">—%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weight Progress Visual -->
+        <div class="glass-card progress-card">
+          <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+            Weight Journey
+          </h3>
+          <div class="weight-journey">
+            <div class="weight-point start" aria-label="Starting weight">
+              <div class="weight-dot" aria-hidden="true"></div>
+              <div class="weight-label">Start</div>
+              <div class="weight-val" id="journeyStart">—</div>
+            </div>
+            <div class="weight-path" aria-hidden="true">
+              <svg viewBox="0 0 200 60" width="100%" height="60">
+                <defs>
+                  <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#00f5d4"/>
+                    <stop offset="100%" stop-color="#7c3aed"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 10 10 Q 100 60 190 10" stroke="url(#pathGrad)" stroke-width="3" fill="none" stroke-dasharray="5,4"/>
+              </svg>
+            </div>
+            <div class="weight-point goal" aria-label="Goal weight">
+              <div class="weight-dot" aria-hidden="true"></div>
+              <div class="weight-label">Goal</div>
+              <div class="weight-val" id="journeyGoal">—</div>
+            </div>
+          </div>
+
+          <div class="journey-stats">
+            <div class="journey-stat">
+              <span class="jstat-label">Total to Lose</span>
+              <span class="jstat-val" id="totalLoss">—</span>
+            </div>
+            <div class="journey-stat">
+              <span class="jstat-label">Daily Deficit</span>
+              <span class="jstat-val" id="dailyDeficit">—</span>
+            </div>
+            <div class="journey-stat">
+              <span class="jstat-label">Reach Goal By</span>
+              <span class="jstat-val" id="reachGoalDate">—</span>
+            </div>
+          </div>
+
+          <!-- Hydration -->
+          <div class="hydration-block">
+            <div class="hydration-header">
+              <span class="hydration-icon" aria-hidden="true">💧</span>
+              <h4 class="hydration-title">Daily Hydration Target</h4>
+            </div>
+            <div class="hydration-display">
+              <div class="hydration-amount" id="hydrationAmount">—</div>
+              <div class="water-cups" id="waterCups" aria-label="Water cup indicators"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ROW 3: 7-Day Meal Plan ── -->
+      <div class="glass-card meal-card" role="region" aria-label="7-Day Meal Plan">
+        <h3 class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+          </svg>
+          7-Day Structured Meal Plan
+          <span class="diet-badge" id="mealPlanDietBadge">Standard</span>
+        </h3>
+
+        <div class="days-tab-bar" role="tablist" aria-label="Select day">
+          <button class="day-tab active" role="tab" aria-selected="true" data-day="0" aria-controls="dayContent0" id="dayTab0">Mon</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="1" aria-controls="dayContent1" id="dayTab1">Tue</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="2" aria-controls="dayContent2" id="dayTab2">Wed</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="3" aria-controls="dayContent3" id="dayTab3">Thu</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="4" aria-controls="dayContent4" id="dayTab4">Fri</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="5" aria-controls="dayContent5" id="dayTab5">Sat</button>
+          <button class="day-tab" role="tab" aria-selected="false" data-day="6" aria-controls="dayContent6" id="dayTab6">Sun</button>
+        </div>
+
+        <div class="day-content" id="mealPlanContent" role="tabpanel" aria-label="Meals for selected day">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ── ROW 4: Workout + Sleep ── -->
+      <div class="workout-row" role="region" aria-label="Workout and lifestyle">
+
+        <div class="glass-card workout-card">
+          <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4"/>
+            </svg>
+            Weekly Workout Split
+          </h3>
+          <div class="workout-grid" id="workoutGrid" aria-label="Weekly workout schedule">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="glass-card sleep-card">
+          <h3 class="card-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            Sleep &amp; Recovery Tips
+          </h3>
+          <div class="sleep-tips" id="sleepTips" role="list" aria-label="Sleep and recovery recommendations">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Disclaimer ── -->
+      <div class="disclaimer-banner" role="note" aria-label="Medical disclaimer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <p>This plan is generated for educational and demonstration purposes only. Consult a qualified healthcare professional before making significant dietary or exercise changes.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer class="app-footer" role="contentinfo">
+    <p>VitalEdge &copy; 2026 &mdash; Digital Fest Health-Tech Exhibition &nbsp;|&nbsp; Powered by BMR/TDEE Science</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
